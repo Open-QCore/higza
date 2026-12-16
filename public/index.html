@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HIGZA — Something is shifting</title>
+<meta name="description" content="Something is shifting. One light, every device.">
+<link rel="canonical" href="https://higza.com/">
+<meta name="theme-color" content="#05050C">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HIGZA">
+<meta property="og:url" content="https://higza.com/">
+<meta property="og:title" content="HIGZA — Something is shifting">
+<meta property="og:description" content="One light. Every device.">
+<meta property="og:image" content="https://higza.com/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HIGZA — Something is shifting">
+<meta name="twitter:description" content="One light. Every device.">
+<meta name="twitter:image" content="https://higza.com/og.png">
+<link rel="icon" type="image/svg+xml" href="/mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"HIGZA","url":"https://higza.com","logo":"https://higza.com/apple-touch-icon.png","parentOrganization":{"@type":"Organization","name":"OpenQCore","url":"https://www.openqcore.com"}}</script>
+<style>
+  :root {
+    --bg: #05050c;
+    --ink: #f4f4ff;
+    --mute: rgba(214, 216, 255, 0.56);
+    --faint: rgba(214, 216, 255, 0.28);
+    --pink: #ff45d6; --violet: #8b5cff; --cyan: #2ef5ff;
+    --orbit: min(86vmin, 760px);
+    --icon: clamp(40px, 6.4vmin, 62px);
+    --mark: clamp(96px, 17vmin, 156px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    min-height: 100svh; display: flex; flex-direction: column;
+  }
+  ::selection { background: rgba(139, 92, 255, 0.45); color: #fff; }
+
+  /* atmosphere: two slow nebulae, a light that follows the pointer, and film grain */
+  .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .nebula { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(90px); opacity: 0.22; }
+  .nebula.a { background: radial-gradient(closest-side, var(--pink), transparent 70%); left: -20vmax; top: -25vmax; animation: drift-a 38s ease-in-out infinite alternate; }
+  .nebula.b { background: radial-gradient(closest-side, var(--cyan), transparent 70%); right: -25vmax; bottom: -30vmax; opacity: 0.16; animation: drift-b 44s ease-in-out infinite alternate; }
+  @keyframes drift-a { to { transform: translate(14vmax, 10vmax) scale(1.1); } }
+  @keyframes drift-b { to { transform: translate(-12vmax, -8vmax) scale(1.15); } }
+  .torch {
+    position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(139, 92, 255, 0.10), transparent 70%);
+    transform: translate(-50%, -50%); left: var(--x, 50%); top: var(--y, 45%); transition: left .6s ease-out, top .6s ease-out;
+  }
+  .grain {
+    position: absolute; inset: -50%; opacity: 0.06; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain 1.2s steps(6) infinite;
+  }
+  @keyframes grain { 0%{transform:translate(0,0)} 20%{transform:translate(-4%,3%)} 40%{transform:translate(3%,-5%)} 60%{transform:translate(-6%,-2%)} 80%{transform:translate(5%,4%)} 100%{transform:translate(0,0)} }
+
+  header, main, footer { position: relative; z-index: 1; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(18px, 4vw, 44px); }
+  .word { font-family: "Inter Tight", Inter, sans-serif; font-weight: 700; letter-spacing: 0.42em; font-size: 13px; color: var(--mute); }
+  .signal { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--faint); }
+  .signal i { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); animation: beat 2.4s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+
+  main { flex: 1; display: grid; place-items: center; padding: 8px 18px 28px; }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3.2vh, 34px); width: 100%; }
+
+  /* the orbit */
+  .orbit { position: relative; width: var(--orbit); height: calc(var(--orbit) * 0.56); }
+  .ring {
+    position: absolute; inset: 8% 2%; border-radius: 50%;
+    border: 1px solid rgba(160, 150, 255, 0.10);
+    box-shadow: inset 0 0 60px rgba(139, 92, 255, 0.05);
+    opacity: 0; animation: fade 2.4s 2.2s ease forwards;
+  }
+  .core { position: absolute; left: 50%; top: 50%; width: var(--mark); height: var(--mark); transform: translate(-50%, -50%); }
+  .core img { width: 100%; height: 100%; display: block; border-radius: 23%; opacity: 0; animation: ignite 3.2s .4s cubic-bezier(.2,.7,.2,1) forwards, breathe 6s 3.6s ease-in-out infinite; }
+  .core::before {
+    content: ""; position: absolute; inset: -38%; border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(255,69,214,.0), rgba(255,69,214,.35), rgba(139,92,255,.35), rgba(46,245,255,.35), rgba(46,245,255,0));
+    filter: blur(36px); opacity: 0; animation: fade 2s 2.2s ease forwards, spin 18s linear infinite;
+  }
+  @keyframes ignite {
+    0% { opacity: 0; filter: brightness(.1) saturate(.4); transform: scale(.94); }
+    18% { opacity: .55; filter: brightness(.9); }
+    22% { opacity: .1; }
+    30% { opacity: .8; filter: brightness(1.2); }
+    34% { opacity: .25; }
+    100% { opacity: 1; filter: brightness(1) drop-shadow(0 0 28px rgba(139,92,255,.55)); transform: scale(1); }
+  }
+  @keyframes breathe { 0%,100% { filter: drop-shadow(0 0 22px rgba(139,92,255,.45)); } 50% { filter: drop-shadow(0 0 40px rgba(46,245,255,.55)); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fade { to { opacity: 1; } }
+
+  .node {
+    position: absolute; left: 0; top: 0; width: var(--icon); height: var(--icon);
+    transform: translate(-50%, -50%); will-change: transform; outline: none;
+    opacity: 0; transition: opacity 1.6s ease;
+  }
+  .node.on { opacity: 1; }
+  .node img {
+    width: 100%; height: 100%; display: block; border-radius: 23%;
+    filter: brightness(.32) saturate(.7); transition: filter .5s ease, transform .5s ease;
+  }
+  .node.awake img { filter: brightness(1) drop-shadow(0 0 18px rgba(139,92,255,.6)); animation: awake 5s ease-in-out infinite; }
+  @keyframes awake { 0%,100% { filter: brightness(.95) drop-shadow(0 0 12px rgba(139,92,255,.45)); } 50% { filter: brightness(1.1) drop-shadow(0 0 26px rgba(255,69,214,.6)); } }
+  .node.strike img { animation: strike 1.6s ease forwards; }
+  @keyframes strike {
+    0% { filter: brightness(.32); } 8% { filter: brightness(1.15) drop-shadow(0 0 16px var(--glow)); }
+    14% { filter: brightness(.4); } 22% { filter: brightness(1.2) drop-shadow(0 0 22px var(--glow)); }
+    70% { filter: brightness(1.05) drop-shadow(0 0 18px var(--glow)); } 100% { filter: brightness(.32); }
+  }
+  .node:hover img, .node:focus-visible img { filter: brightness(.9) drop-shadow(0 0 16px var(--glow)); transform: scale(1.08); }
+  .node .tag {
+    position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%) translateY(4px);
+    white-space: nowrap; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--mute);
+    opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .node .tag b { display: inline-block; width: 54px; height: 9px; border-radius: 2px; background: rgba(214,216,255,.5); }
+  .node:hover .tag, .node:focus-visible .tag { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* words */
+  h1 {
+    font-family: "Inter Tight", Inter, sans-serif; font-weight: 600; text-align: center;
+    font-size: clamp(34px, 6.6vw, 82px); line-height: 1.02; letter-spacing: -0.035em;
+  }
+  h1 .ch { display: inline-block; opacity: 0; transform: translateY(.35em); filter: blur(8px); animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
+  h1 .sp { display: inline-block; width: .26em; }
+  h1 .glow .ch { text-shadow: 0 0 28px rgba(139, 92, 255, 0.35); }
+  @keyframes rise { to { opacity: 1; transform: none; filter: none; } }
+  .sub { font-size: clamp(14px, 1.6vw, 18px); color: var(--mute); letter-spacing: .02em; text-align: center; opacity: 0; animation: fade 1.6s 3.4s ease forwards; }
+
+  /* the list */
+  form {
+    margin-top: 6px; display: flex; align-items: center; gap: 6px; width: min(460px, 92vw);
+    padding: 6px; border-radius: 999px; background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+    opacity: 0; animation: fade 1.4s 4s ease forwards; transition: border-color .3s, box-shadow .3s;
+  }
+  form:focus-within { border-color: rgba(139,92,255,.55); box-shadow: 0 0 0 4px rgba(139,92,255,.12), 0 10px 40px rgba(0,0,0,.35); }
+  input[type=email] {
+    flex: 1; min-width: 0; height: 44px; padding: 0 18px; border: 0; outline: 0; background: transparent;
+    color: var(--ink); font: 400 15px/1 Inter, sans-serif;
+  }
+  input::placeholder { color: var(--faint); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  button {
+    height: 44px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    font: 600 14px/1 Inter, sans-serif; color: #0b0c1f;
+    background: linear-gradient(100deg, #ffffff, #e9e3ff 45%, #c8fbff);
+    box-shadow: 0 0 24px rgba(139,92,255,.35); transition: transform .2s, box-shadow .2s, opacity .2s;
+  }
+  button:hover { transform: translateY(-1px); box-shadow: 0 0 34px rgba(46,245,255,.45); }
+  button:disabled { opacity: .6; cursor: default; transform: none; }
+  .note { min-height: 20px; font-size: 13px; color: var(--mute); text-align: center; letter-spacing: .01em; transition: color .3s; }
+  .note.ok { color: #c8fbff; }
+  .note.err { color: #ffb4c8; }
+
+  footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px clamp(18px, 4vw, 44px) 24px; font-size: 12px; color: var(--faint); }
+  footer a { color: var(--mute); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s, color .2s; }
+  footer a:hover { color: var(--ink); border-color: rgba(255,255,255,.3); }
+  .links { display: flex; gap: 18px; }
+
+  @media (max-width: 560px) {
+    :root { --orbit: 96vw; --icon: 36px; }
+    .orbit { height: calc(var(--orbit) * 0.72); }
+    form { flex-direction: column; border-radius: 22px; padding: 8px; }
+    input[type=email], button { width: 100%; }
+    .signal span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .grain, .nebula { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="nebula a"></div><div class="nebula b"></div><div class="torch" id="torch"></div><div class="grain"></div>
+  </div>
+
+  <header>
+    <div class="word" aria-label="HIGZA">HIGZA</div>
+    <div class="signal" aria-hidden="true"><i></i><span>signal detected</span></div>
+  </header>
+
+  <main>
+    <div class="stage">
+      <div class="orbit" id="orbit" aria-hidden="true">
+        <div class="ring"></div>
+        <div class="core"><img src="/mark.svg" alt="" width="156" height="156"></div>
+      </div>
+
+      <h1 id="headline" aria-label="Something is shifting.">Something is <span class="glow">shifting.</span></h1>
+      <p class="sub">One light. Every device.</p>
+
+      <form id="list" novalidate autocomplete="on">
+        <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        <input type="email" name="email" placeholder="Your e-mail" aria-label="Your e-mail" required autocomplete="email" inputmode="email">
+        <button type="submit" id="go">Be the first to know</button>
+      </form>
+      <p class="note" id="note" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <footer>
+    <span>© <span id="yr">2026</span> HIGZA · a project by <a href="https://www.openqcore.com" rel="noopener">OpenQCore</a></span>
+    <span class="links">
+      <a href="https://github.com/Open-QCore/higza" rel="noopener">GitHub</a>
+      <a href="mailto:contact@openqcore.com">Contact</a>
+    </span>
+  </footer>
+
+<script>
+(() => {
+  const API = "https://api.openqcore.com/api/v1/early-access";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  // headline: letters arrive one by one
+  // white -> pink -> violet -> cyan, one colour per letter of the glowing word
+  const stops = [[255, 255, 255], [255, 196, 242], [201, 184, 255], [183, 251, 255]];
+  const tint = (t) => {
+    const x = Math.min(0.999, Math.max(0, t)) * (stops.length - 1), k = Math.floor(x), f = x - k;
+    const c = stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * f));
+    return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  };
+  const h = document.getElementById("headline");
+  const parts = [["Something is ", false], ["shifting.", true]];
+  h.textContent = ""; let i = 0;
+  for (const [text, glow] of parts) {
+    const wrap = glow ? Object.assign(document.createElement("span"), { className: "glow" }) : h;
+    for (const c of text) {
+      const s = document.createElement("span");
+      if (c === " ") { s.className = "sp"; } else {
+        s.className = "ch"; s.textContent = c; s.style.animationDelay = (2.1 + i * 0.045) + "s"; i++;
+        if (glow) s.style.color = tint(wrap.childElementCount / Math.max(1, text.length - 1));
+      }
+      s.setAttribute("aria-hidden", "true");
+      wrap.appendChild(s);
+    }
+    if (glow) h.appendChild(wrap);
+  }
+
+  // the orbit: eleven apps, unnamed, dark; one is awake
+  const apps = [
+    ["assistant", "#a855ff"], ["browser", "#00d9ff"], ["chat", "#6e6bff"], ["mail", "#ff3d6a"], ["docs", "#ffd23a"], ["cloud", "#3dffe5"],
+    ["maps", "#b44bff"], ["meet", "#9dff3a"], ["photos", "#ff3dcb"], ["search", "#2effa0"], ["store", "#ffae2a"],
+  ];
+  const orbit = document.getElementById("orbit");
+  const nodes = apps.map(([name, glow], k) => {
+    const n = document.createElement("div");
+    n.className = "node" + (name === "assistant" ? " awake" : ""); n.tabIndex = 0;
+    n.style.setProperty("--glow", glow);
+    n.setAttribute("aria-label", "Unannounced");
+    n.innerHTML = `<img src="/${name}.svg" alt="" width="62" height="62" loading="eager"><span class="tag">classified <b></b></span>`;
+    orbit.appendChild(n);
+    setTimeout(() => n.classList.add("on"), 2400 + k * 140);
+    return n;
+  });
+
+  let t0 = performance.now(), paused = false;
+  orbit.addEventListener("pointerenter", () => paused = true);
+  orbit.addEventListener("pointerleave", () => paused = false);
+  let phase = 0, last = t0;
+  function place(now) {
+    const w = orbit.clientWidth, hgt = orbit.clientHeight;
+    const rx = w * 0.46, ry = hgt * 0.40, cx = w / 2, cy = hgt / 2;
+    if (!paused && !reduce) phase += (now - last) * 0.000045;
+    last = now;
+    nodes.forEach((n, k) => {
+      const a = phase + (k / nodes.length) * Math.PI * 2 - Math.PI / 2;
+      const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+      const depth = (Math.sin(a) + 1) / 2;                       // nearer at the bottom of the ellipse
+      const s = 0.78 + depth * 0.34;
+      n.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s.toFixed(3)})`;
+      n.style.zIndex = depth > 0.5 ? 3 : 1;
+    });
+    requestAnimationFrame(place);
+  }
+  requestAnimationFrame(place);
+
+  // now and then a sleeping app strikes like a neon tube, then goes dark again
+  if (!reduce) {
+    const sleepers = nodes.filter(n => !n.classList.contains("awake"));
+    const strike = () => {
+      const n = sleepers[Math.floor(Math.random() * sleepers.length)];
+      n.classList.remove("strike"); void n.offsetWidth; n.classList.add("strike");
+      setTimeout(strike, 1600 + Math.random() * 2400);
+    };
+    setTimeout(strike, 4200);
+    const torch = document.getElementById("torch");
+    addEventListener("pointermove", e => { torch.style.setProperty("--x", e.clientX + "px"); torch.style.setProperty("--y", e.clientY + "px"); }, { passive: true });
+  }
+
+  // the list
+  const form = document.getElementById("list"), note = document.getElementById("note"), go = document.getElementById("go");
+  const say = (msg, cls) => { note.textContent = msg; note.className = "note" + (cls ? " " + cls : ""); };
+  try { if (localStorage.getItem("higza.listed")) { say("You're on the list. Watch the light.", "ok"); } } catch {}
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { say("That e-mail doesn't look right.", "err"); form.email.focus(); return; }
+    go.disabled = true; say("Sending your signal…");
+    try {
+      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, product: "higza", source: document.referrer ? new URL(document.referrer).hostname : "direct", website: form.website.value }) });
+      if (r.status === 429) throw new Error("slow");
+      if (!r.ok) throw new Error("bad");
+      form.reset(); say("You're on the list. Watch the light.", "ok");
+      try { localStorage.setItem("higza.listed", "1"); } catch {}
+      nodes.forEach((n, k) => setTimeout(() => { n.classList.remove("strike"); void n.offsetWidth; n.classList.add("strike"); }, k * 90));
+    } catch (err) {
+      say(err.message === "slow" ? "Too many signals at once. Try again in a few minutes." : "The signal didn't get through. Try again.", "err");
+    } finally { go.disabled = false; }
+  });
+
+  console.log("%cYou looked closer. Good.", "font: 600 16px Inter, sans-serif; color: #c9b8ff");
+  console.log("%cSomething is shifting. higza.com", "font: 400 12px Inter, sans-serif; color: #8b8fb8");
+})();
+</script>
+</body>
+</html>

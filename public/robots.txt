@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://higza.com/sitemap.xml
