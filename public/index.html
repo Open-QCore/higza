@@ -257,10 +257,11 @@
     if (glow) h.appendChild(wrap);
   }
 
-  // the orbit: eleven apps, unnamed, dark; one is awake
+  // the orbit: twelve, unnamed, dark (the OS among them); one is awake
   const apps = [
     ["assistant", "#a855ff"], ["browser", "#00d9ff"], ["chat", "#6e6bff"], ["mail", "#ff3d6a"], ["docs", "#ffd23a"], ["cloud", "#3dffe5"],
     ["maps", "#b44bff"], ["meet", "#9dff3a"], ["photos", "#ff3dcb"], ["search", "#2effa0"], ["store", "#ffae2a"],
+    ["os", "#4f8bff"],
   ];
   const orbit = document.getElementById("orbit");
   const nodes = apps.map(([name, glow], k) => {
